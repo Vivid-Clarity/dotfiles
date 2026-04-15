@@ -22,6 +22,13 @@ if has('nvim')
     Plug 'folke/tokyonight.nvim'
     Plug 'nvim-tree/nvim-web-devicons'
     Plug 'nvim-tree/nvim-tree.lua'   
+    " --- LSP & Autocomplete ---
+    Plug 'williamboman/mason.nvim'
+    Plug 'williamboman/mason-lspconfig.nvim'
+    Plug 'neovim/nvim-lspconfig'
+    Plug 'hrsh7th/nvim-cmp'
+    Plug 'hrsh7th/cmp-nvim-lsp'
+    Plug 'L3MON4D3/LuaSnip'
 
     " 3. End Plugin Manager
     call plug#end()
@@ -51,5 +58,43 @@ if has('nvim')
         },
       }
     end
+
+    -- Autocomplete Configuration
+    -- 1. Setup Mason (The plugin installer)
+    require("mason").setup()
+    require("mason-lspconfig").setup({
+        -- Tell Mason to install the JS and Python engines
+        ensure_installed = { "ts_ls", "pyright" }
+    })
+
+    -- 2. Setup the Autocomplete Menu
+    local cmp = require('cmp')
+    cmp.setup({
+        snippet = {
+            expand = function(args)
+                require('luasnip').lsp_expand(args.body)
+            end,
+        },
+        mapping = cmp.mapping.preset.insert({
+            ['<C-Space>'] = cmp.mapping.complete(), -- Manually trigger autocomplete
+            ['<CR>'] = cmp.mapping.confirm({ select = true }), -- Press Enter to select
+            ['<Tab>'] = cmp.mapping.select_next_item(), -- Tab to go down
+            ['<S-Tab>'] = cmp.mapping.select_prev_item(), -- Shift+Tab to go up
+        }),
+        sources = cmp.config.sources({
+            { name = 'nvim_lsp' }, -- Get suggestions from the Language Server
+        })
+    })
+
+    -- 3. Connect the LSPs to the Editor
+    local capabilities = require('cmp_nvim_lsp').default_capabilities()
+    require('mason-lspconfig').setup_handlers({
+        function(server_name)
+            require('lspconfig')[server_name].setup({
+                capabilities = capabilities
+            })
+        end,
+    })
+
 EOF
 endif
