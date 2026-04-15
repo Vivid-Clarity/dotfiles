@@ -63,7 +63,7 @@ if has('nvim')
     -- 1. Setup Mason (The plugin installer)
     require("mason").setup()
     require("mason-lspconfig").setup({
-        -- Tell Mason to install the JS and Python engines
+        -- Tell Mason to ensure the JS and Python engines are downloaded
         ensure_installed = { "ts_ls", "pyright" }
     })
 
@@ -86,15 +86,16 @@ if has('nvim')
         })
     })
 
-    -- 3. Connect the LSPs to the Editor
+    -- 3. Connect the LSPs to the Editor (The Neovim 0.11+ Native Way)
     local capabilities = require('cmp_nvim_lsp').default_capabilities()
-    require('mason-lspconfig').setup_handlers({
-        function(server_name)
-            require('lspconfig')[server_name].setup({
-                capabilities = capabilities
-            })
-        end,
-    })
+
+    -- Explicitly configure and enable Python
+    vim.lsp.config('pyright', { capabilities = capabilities })
+    vim.lsp.enable('pyright')
+
+    -- Explicitly configure and enable JavaScript/TypeScript
+    vim.lsp.config('ts_ls', { capabilities = capabilities })
+    vim.lsp.enable('ts_ls')
 
 EOF
 endif
